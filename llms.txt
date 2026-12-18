@@ -1,0 +1,15 @@
+# Minecraft 1.21+ Villager Trading & Bookshelf Calculator
+
+> Exact Librarian enchanted book min/max prices, 1.21 1-cure -20 Emerald cap, and 0-15 bookshelf enchanting calculator.
+
+- EN: https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/
+- 中文: https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/zh/
+- 日本語: https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/ja/
+- ES: https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/es/
+- PT: https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/pt/
+- https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/mending-villager-lowest-price.html
+- https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/villager-curing-discount-1-21.html
+- https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/librarian-enchanted-book-price-chart.html
+- https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/unbreaking-3-fortune-3-lowest-price.html
+- https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/enchanting-table-bookshelves-level-30.html
+- https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/fletcher-stick-emerald-trade-calculator.html
