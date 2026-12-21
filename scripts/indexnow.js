@@ -1,14 +1,9 @@
-const urls = [
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/zh/",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/ja/",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/es/",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/pt/",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/mending-villager-lowest-price.html",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/villager-curing-discount-1-21.html",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/librarian-enchanted-book-price-chart.html",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/unbreaking-3-fortune-3-lowest-price.html",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/enchanting-table-bookshelves-level-30.html",
-  "https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/fletcher-stick-emerald-trade-calculator.html"
-];
-fetch("https://api.indexnow.org/indexnow", { method:"POST", headers:{"Content-Type":"application/json; charset=utf-8"}, body: JSON.stringify({host:"acfun233333-boop.github.io",key:"f4c8a9e2b7d14036958e2a1c6f3b0d94",keyLocation:"https://acfun233333-boop.github.io/minecraft-villager-trading-calculator/f4c8a9e2b7d14036958e2a1c6f3b0d94.txt",urlList:urls}) }).then(r=>console.log("IndexNow HTTP",r.status));
+const fs = require('fs'), path = require('path');
+const HOST = 'acfun233333-boop.github.io', BASE = `https://${HOST}/minecraft-villager-trading-calculator/`;
+function buildPayload(root = path.resolve(__dirname, '..')) {
+  const key = fs.readFileSync(path.join(root, 'f4c8a9e2b7d14036958e2a1c6f3b0d94.txt'), 'utf8').trim();
+  const urlList = [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  return { host: HOST, key, keyLocation: `${BASE}${key}.txt`, urlList };
+}
+if (require.main === module) fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(buildPayload()) }).then((r) => console.log('IndexNow HTTP', r.status));
+module.exports = { buildPayload };

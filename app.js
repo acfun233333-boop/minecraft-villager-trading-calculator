@@ -1,95 +1,96 @@
 // Minecraft 1.21+ Villager Librarian Price, 1-Cure Cap & Bookshelf Calculator
 (function () {
-  const IS_ZH = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
-  const BOOKS = [{"id": "mending", "name": "Mending", "zh": "经验修补", "lvl": 1, "treasure": true, "biome": "Swamp (Rebalance)"}, {"id": "unbreaking3", "name": "Unbreaking III", "zh": "耐久 III", "lvl": 3, "treasure": false, "biome": "Any"}, {"id": "fortune3", "name": "Fortune III", "zh": "时运 III", "lvl": 3, "treasure": false, "biome": "Any"}, {"id": "silktouch", "name": "Silk Touch", "zh": "精准采集", "lvl": 1, "treasure": false, "biome": "Any"}, {"id": "efficiency5", "name": "Efficiency V", "zh": "效率 V", "lvl": 5, "treasure": false, "biome": "Any"}, {"id": "sharpness5", "name": "Sharpness V", "zh": "锋利 V", "lvl": 5, "treasure": false, "biome": "Any"}, {"id": "looting3", "name": "Looting III", "zh": "抢夺 III", "lvl": 3, "treasure": false, "biome": "Any"}, {"id": "protection4", "name": "Protection IV", "zh": "保护 IV", "lvl": 4, "treasure": false, "biome": "Any"}, {"id": "feather4", "name": "Feather Falling IV", "zh": "摔落缓冲 IV", "lvl": 4, "treasure": false, "biome": "Any"}, {"id": "power5", "name": "Power V", "zh": "力量 V", "lvl": 5, "treasure": false, "biome": "Any"}, {"id": "infinity", "name": "Infinity", "zh": "无限", "lvl": 1, "treasure": false, "biome": "Any"}, {"id": "frost2", "name": "Frost Walker II", "zh": "冰霜行者 II", "lvl": 2, "treasure": true, "biome": "Snowy"}, {"id": "depth3", "name": "Depth Strider III", "zh": "深海探索者 III", "lvl": 3, "treasure": false, "biome": "Any"}, {"id": "thorns3", "name": "Thorns III", "zh": "荆棘 III", "lvl": 3, "treasure": false, "biome": "Any"}, {"id": "sweeping3", "name": "Sweeping Edge III", "zh": "横扫之刃 III", "lvl": 3, "treasure": false, "biome": "Any"}, {"id": "fireaspect2", "name": "Fire Aspect II", "zh": "火焰附加 II", "lvl": 2, "treasure": false, "biome": "Any"}, {"id": "density5", "name": "Density V (1.21 Mace)", "zh": "致密 V（1.21 重锤）", "lvl": 5, "treasure": false, "biome": "Any"}, {"id": "breach4", "name": "Breach IV (1.21 Mace)", "zh": "破甲 IV（1.21 重锤）", "lvl": 4, "treasure": false, "biome": "Any"}];
-
-  const sel = document.getElementById('bookSelect');
-  const inRoll = document.getElementById('rollPrice');
-  const btnCure = document.getElementById('togCure');
-  const btnHero = document.getElementById('togHero');
-  const inShelves = document.getElementById('shelfRange');
-  if (!sel) return;
-
-  let cured = true;
-  let hero = false;
-
-  BOOKS.forEach(b => {
-    const o = document.createElement('option');
-    o.value = b.id;
-    o.textContent = IS_ZH ? `${b.zh} (${b.name})` : b.name;
-    sel.appendChild(o);
-  });
-  sel.value = 'mending';
-
-  function bookBounds(b) {
-    let mn = 2 + 3 * b.lvl;
-    let mx = 6 + 13 * b.lvl;
-    if (b.treasure) { mn *= 2; mx *= 2; }
-    return { mn: Math.min(64, mn), mx: Math.min(64, mx) };
-  }
-
-  function calcDiscount(basePrice) {
-    // Post-1.20.2 / 1.21 exact rule: 1 zombie cure gives -20 emeralds on major_positive (book multiplier 0.2 * 100 = 20)
-    // Hero of the Village I gives ~30% off
-    let p = basePrice;
-    if (cured) p = Math.max(1, p - 20);
-    if (hero) p = Math.max(1, Math.floor(p * 0.7));
-    return p;
-  }
-
-  function render() {
-    const b = BOOKS.find(x => x.id === sel.value) || BOOKS[0];
-    const { mn, mx } = bookBounds(b);
-    const rolled = Math.max(1, Math.min(64, parseInt(inRoll.value || String(mn), 10)));
-
-    btnCure.classList.toggle('active', cured);
-    btnHero.classList.toggle('active', hero);
-
-    const bestFinal = calcDiscount(mn);
-    const yourFinal = calcDiscount(rolled);
-
-    document.getElementById('resMin').textContent = `${mn} E → ${bestFinal} E`;
-    document.getElementById('resSub').textContent = IS_ZH
-      ? `你的报价 ${rolled} 绿宝石 → 折扣后 ${yourFinal} 绿宝石（区间 ${mn}–${mx} 绿宝石）`
-      : `Your roll ${rolled}E → ${yourFinal}E after discounts (possible range: ${mn}–${mx}E)`;
-
-    document.getElementById('stMin').textContent = mn + ' E';
-    document.getElementById('stMax').textContent = mx + ' E';
-    document.getElementById('stCured').textContent = Math.max(1, rolled - 20) + ' E';
-
-    const elV = document.getElementById('verdictPill');
-    const ratio = (rolled - mn) / Math.max(1, mx - mn);
-    if (rolled <= mn + 2) {
-      elV.className = 'verdict-pill v-god';
-      elV.textContent = IS_ZH ? '🏆 极品神价！立刻锁定交易别拆讲台！' : '🏆 GOD ROLL! Lock this Librarian immediately!';
-    } else if (ratio <= 0.35 || (cured && yourFinal === 1)) {
-      elV.className = 'verdict-pill v-ok';
-      elV.textContent = IS_ZH ? '✅ 优质好价（净化一次后性价比极高）' : '✅ Great Price — worth locking in!';
-    } else {
-      elV.className = 'verdict-pill v-bad';
-      elV.textContent = IS_ZH ? `🔄 偏贵！建议拆讲台重刷（最低可刷到 ${mn} 绿宝石）` : `🔄 Overpriced! Break lectern & reroll (min is ${mn}E)`;
+  const clampInt = (v, lo, hi, fb) => {
+    let n = typeof v === 'number' ? v : NaN;
+    if (typeof v === 'string' && v.length) {
+      const a = v.charCodeAt(0) - 48, b = v.length === 2 ? v.charCodeAt(1) - 48 : -1;
+      n = v.length === 1 && a >= 0 && a <= 9 ? a : (a >= 0 && a <= 9 && b >= 0 && b <= 9 ? a * 10 + b : (v.trim() ? Number(v) : NaN));
     }
-  }
+    return !Number.isFinite(n) ? fb : n <= lo ? lo : n >= hi ? hi : Math.trunc(n) || 0;
+  };
 
-  function renderShelves() {
-    if (!inShelves) return;
-    const n = parseInt(inShelves.value, 10);
-    // Exact Minecraft max slot-3 level for n bookshelves (0..15)
-    const maxLvl = Math.min(30, n === 0 ? 8 : Math.floor(n * 2));
-    document.getElementById('shelfVal').textContent = n;
-    document.getElementById('shelfLvl').textContent = IS_ZH ? `最高附魔等级：Lv ${Math.max(8, maxLvl)}` : `Max Slot 3 Level: Lv ${Math.max(8, maxLvl)}`;
-  }
+  // Exact MC 1.21 O(1) rules: 1 cure = -20E; Hero I = -max(1, floor(0.3*base)) additive; slot-3 max = 8+n+(n>>1)
+  const bookBounds = (b, tr) => {
+    const o = b != null && typeof b === 'object', l = clampInt(o ? b.lvl : b, 1, 64, 1), m = (o ? b.treasure : tr) ? 2 : 1;
+    return { mn: Math.min(64, (2 + 3 * l) * m), mx: Math.min(64, (6 + 13 * l) * m) };
+  };
+  const calcDiscount = (p, cured, hero) => {
+    const n = clampInt(p, 1, 64, 1), d = n - (cured ? 20 : 0) - (hero ? (((n * 3) / 10) | 0) || 1 : 0);
+    return d < 1 ? 1 : d;
+  };
+  const maxBookshelfLevel = (s) => { const n = clampInt(s, 0, 15, 0); return 8 + n + (n >> 1); };
 
-  sel.addEventListener('change', () => {
-    const b = BOOKS.find(x => x.id === sel.value) || BOOKS[0];
-    inRoll.value = bookBounds(b).mn;
-    render();
+  const BOOK_MAP = new Map();
+  const BOOKS = (
+    'mending|Mending|经验修补|1|1;unbreaking3|Unbreaking III|耐久 III|3;fortune3|Fortune III|时运 III|3;silktouch|Silk Touch|精准采集|1;efficiency5|Efficiency V|效率 V|5;sharpness5|Sharpness V|锋利 V|5;' +
+    'looting3|Looting III|抢夺 III|3;protection4|Protection IV|保护 IV|4;feather4|Feather Falling IV|摔落缓冲 IV|4;power5|Power V|力量 V|5;infinity|Infinity|无限|1;frost2|Frost Walker II|冰霜行者 II|2|1;' +
+    'depth3|Depth Strider III|深海探索者 III|3;thorns3|Thorns III|荆棘 III|3;sweeping3|Sweeping Edge III|横扫之刃 III|3;fireaspect2|Fire Aspect II|火焰附加 II|2;density5|Density V (1.21 Mace)|致密 V（1.21 重锤）|5;breach4|Breach IV (1.21 Mace)|破甲 IV（1.21 重锤）|4'
+  ).split(';').map((row, idx) => {
+    const [id, name, zh, l, tr] = row.split('|'), lvl = +l, treasure = !!tr, { mn, mx } = bookBounds(lvl, treasure);
+    const rec = Object.freeze({ idx, id, name, zh, lvl, treasure, mn, mx, godCap: mn + 2, okCap: mn + ((7 * Math.max(1, mx - mn)) / 20 | 0), curedMin: Math.max(1, mn - 20) });
+    BOOK_MAP.set(id, rec);
+    return rec;
   });
-  inRoll.addEventListener('input', render);
-  btnCure.addEventListener('click', () => { cured = !cured; render(); });
-  btnHero.addEventListener('click', () => { hero = !hero; render(); });
-  if (inShelves) inShelves.addEventListener('input', renderShelves);
 
-  render();
-  renderShelves();
+  const ROLL_CACHE = new Array(BOOKS.length * 256);
+  const getBook = (id) => (typeof id === 'string' ? BOOK_MAP.get(id) : id && BOOK_MAP.get(id.id)) || BOOKS[0];
+  const evaluateRoll = (bookId, rawRoll, cured = true, hero = false) => {
+    const b = getBook(bookId), rolled = clampInt(rawRoll, 1, 64, b.mn);
+    const slot = (b.idx << 8) | ((rolled - 1) << 2) | (cured ? 2 : 0) | (hero ? 1 : 0);
+    let res = ROLL_CACHE[slot];
+    if (!res) {
+      const bestFinal = calcDiscount(b.mn, cured, hero), yourFinal = calcDiscount(rolled, cured, hero);
+      const verdict = rolled <= b.godCap ? 'god' : (rolled <= b.okCap || (cured && yourFinal === 1)) ? 'ok' : 'bad';
+      res = ROLL_CACHE[slot] = Object.freeze({ book: b, mn: b.mn, mx: b.mx, rolled, bestFinal, yourFinal, curedPrice: Math.max(1, rolled - 20), verdict });
+    }
+    return res;
+  };
+
+  const VERDICT_UI = {
+    god: ['v-god', '🏆 GOD ROLL! Lock this Librarian immediately!', '🏆 极品神价！立刻锁定交易别拆讲台！'],
+    ok:  ['v-ok',  '✅ Great Price — worth locking in!', '✅ 优质好价（净化一次后性价比极高）'],
+    bad: ['v-bad', '🔄 Overpriced! Break lectern & reroll (min is {m}E)', '🔄 偏贵！建议拆讲台重刷（最低可刷到 {m} 绿宝石）']
+  };
+
+  function initDOM(doc) {
+    const [sel, roll, bCure, bHero, rMin, rSub, sMin, sMax, sCure, pill, sRng, sVal, sLvl] =
+      'bookSelect,rollPrice,togCure,togHero,resMin,resSub,stMin,stMax,stCured,verdictPill,shelfRange,shelfVal,shelfLvl'.split(',').map((id) => doc.getElementById(id));
+    if (!sel) return null;
+    const zh = ((doc.documentElement && doc.documentElement.lang) || '').toLowerCase().startsWith('zh');
+    const frag = doc.createDocumentFragment();
+    for (const b of BOOKS) { const o = doc.createElement('option'); o.value = b.id; o.textContent = zh ? `${b.zh} (${b.name})` : b.name; frag.appendChild(o); }
+    sel.appendChild(frag); sel.value = 'mending';
+    let cured = true, hero = false, lastId = '', lastRaw = null, lastF = -1, lastR = null, lastSRaw = null, lastS = -1;
+    const syncBtns = () => { bCure.classList.toggle('active', cured); bHero.classList.toggle('active', hero); };
+    const render = () => {
+      const id = sel.value, raw = roll.value, f = (cured ? 2 : 0) | (hero ? 1 : 0);
+      if (id === lastId && raw === lastRaw && f === lastF) return lastR;
+      lastId = id; lastRaw = raw; lastF = f;
+      const r = evaluateRoll(id, raw, cured, hero);
+      if (r === lastR) return r;
+      lastR = r;
+      rMin.textContent = `${r.mn} E → ${r.bestFinal} E`;
+      rSub.textContent = zh ? `你的报价 ${r.rolled} 绿宝石 → 折扣后 ${r.yourFinal} 绿宝石（区间 ${r.mn}–${r.mx} 绿宝石）` : `Your roll ${r.rolled}E → ${r.yourFinal}E after discounts (possible range: ${r.mn}–${r.mx}E)`;
+      sMin.textContent = `${r.mn} E`; sMax.textContent = `${r.mx} E`; sCure.textContent = `${r.curedPrice} E`;
+      const [cls, en, cn] = VERDICT_UI[r.verdict];
+      pill.className = `verdict-pill ${cls}`; pill.textContent = (zh ? cn : en).replace('{m}', r.mn);
+      return r;
+    };
+    const renderShelves = () => {
+      if (!sRng || sRng.value === lastSRaw) return lastS < 0 ? 0 : maxBookshelfLevel(lastS);
+      const n = clampInt(lastSRaw = sRng.value, 0, 15, 0), lvl = maxBookshelfLevel(n);
+      if (n !== lastS) { lastS = n; sVal.textContent = String(n); sLvl.textContent = `${zh ? '最高附魔等级：' : 'Max Slot 3 Level: '}Lv ${lvl}`; }
+      return lvl;
+    };
+    sel.addEventListener('change', () => { roll.value = String(getBook(sel.value).mn); render(); });
+    roll.addEventListener('input', render);
+    bCure.addEventListener('click', () => { cured = !cured; syncBtns(); render(); });
+    bHero.addEventListener('click', () => { hero = !hero; syncBtns(); render(); });
+    if (sRng) sRng.addEventListener('input', renderShelves);
+    syncBtns(); render(); renderShelves();
+    return { render, renderShelves };
+  }
+
+  if (typeof document !== 'undefined') initDOM(document);
+  if (typeof module !== 'undefined' && module.exports) module.exports = { BOOKS, BOOK_MAP, clampInt, bookBounds, calcDiscount, maxBookshelfLevel, getBook, evaluateRoll, initDOM };
 })();
